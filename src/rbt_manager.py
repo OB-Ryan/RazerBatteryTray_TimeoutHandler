@@ -112,7 +112,9 @@ class RazerBatteryTrayManager:
             sleep(1 / 10)
         logger.debug(f"Icon set to {bat_level}% {'(charging)' if is_charging else ''}")
 
+        
         # start the update loop
+        charging_flag = False
         while True:
             try:
                 bat_level = self.device.battery_level
@@ -138,16 +140,24 @@ class RazerBatteryTrayManager:
                 )  # needed to update the icon
                 self.last_battery_level = bat_level # prevent wrong sleep detection
 
+            # At least one request will succeed when it starts charging - use this to set our charging flag
+            if is_charging and bat_level != 0:
+                charging_flag = False
+
+            # Expect constant timeouts while the mouse is charging. Persist the charging flag until timeouts cease
+            if charging_flag and not is_charging and bat_level != 0:
+                charging_flag = False
+
             # check if device is probably sleeping (battery level is spontaneously 0)
             if (bat_level == 0 # that is the case when it is sleeping
-                and not is_charging  # if it is charging it is not sleeping
+                and not charging_flag  # if it is charging it is not sleeping
                 and (self.last_battery_level - bat_level) >= 5 # there was a jump of at least 5%
                 and self.last_battery_level != 0 # if it was 0 it's not sleeping
                 ):
-                logger.debug("Device is probably sleeping --> reusing last battery level")
+                logger.debug(f"Device is probably sleeping --> reusing last battery level. Level: {bat_level}, Is Charging: {is_charging}")
                 bat_level = self.last_battery_level
 
-            cur_icon = self.get_icon(bat_level, is_charging)
+            cur_icon = self.get_icon(bat_level, charging_flag)
             if cur_icon != icon.icon:
                 icon.icon = cur_icon
                 logger.debug(
