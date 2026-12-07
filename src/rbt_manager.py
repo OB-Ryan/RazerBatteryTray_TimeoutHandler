@@ -87,7 +87,12 @@ class RazerBatteryTrayManager:
         """
         Get the icon for the given battery level
         """
-        name = f"bat_{bat_level}.png" if not charging else f"bat_{bat_level}_c.png"
+        # Override to customer charging icon when the stupid driver is timming out
+        if bat_level == 0 and charging:
+            name = "bat_charging.png"
+        else:
+            name = f"bat_{bat_level}.png" if not charging else f"bat_{bat_level}_c.png"
+        
         icon_path = os.path.join(self.iconpath, name)
         icon = PIL.Image.open(icon_path).resize(self.scale, self.downscale_method)
         return icon
