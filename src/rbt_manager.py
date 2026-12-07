@@ -87,7 +87,7 @@ class RazerBatteryTrayManager:
         """
         Get the icon for the given battery level
         """
-        # Override to customer charging icon when the stupid driver is timming out
+        # Override to custom charging icon when the stupid driver is timing out
         if bat_level == 0 and charging:
             name = "bat_charging.png"
         else:
@@ -140,11 +140,11 @@ class RazerBatteryTrayManager:
                 )  # needed to update the icon
                 self.last_battery_level = bat_level # prevent wrong sleep detection
 
-            # At least one request will succeed when it starts charging - use this to set our charging flag
+            # At least one request will succeed when device starts charging - use this to set our charging flag
             if is_charging and bat_level != 0:
                 charging_flag = False
 
-            # Expect constant timeouts while the mouse is charging. Persist the charging flag until timeouts cease
+            # Expect constant timeouts while the device is charging. Persist the charging flag until timeouts cease
             if charging_flag and not is_charging and bat_level != 0:
                 charging_flag = False
 
