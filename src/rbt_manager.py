@@ -104,12 +104,12 @@ class RazerBatteryTrayManager:
         is_charging = self.device.is_charging
 
         logger.debug("Animating icon to current battery level")
-        for i in range(100, 0, -4):
+        for i in range(100, 0, -10):
             icon.icon = self.get_icon(i)
-            sleep(1 / 30)
+            sleep(1 / 10)   # Sleeping for 0.1 second is the quickest I could get to work for Wayland on Ubuntu 24.04
         for i in range(0, bat_level + 1, 2):
             icon.icon = self.get_icon(i)
-            sleep(1 / 30)
+            sleep(1 / 10)
         logger.debug(f"Icon set to {bat_level}% {'(charging)' if is_charging else ''}")
 
         # start the update loop
