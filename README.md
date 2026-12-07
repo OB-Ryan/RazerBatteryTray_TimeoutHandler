@@ -9,6 +9,30 @@ Leverages
 
 ![gif](screenshots/gif_razer_battery_tray.gif)
 
+## TimeoutHandler Fork
+I created the TimeoutHandler fork of this project to remedy a few issues specific to Openrazer driver timeouts, and desktops using Wayland. These appear to be unrelated issues.
+
+### Openrazer Timeouts
+- When charging a wireless device using a power + data USB cable, the Openrazer driver would falsely report a battery level of 0% alongside a `False` charging status due to a timeout error.
+- This resulted in the `0` icon being shown whenever the device was charging.
+- The fix implemented relies on the fact that at least one valid percent/charge status created through the driver, which was observed to be the case 100% of the time.
+- A flag is now set to `True` when the first charging status of `True` is seen.
+- The flag then persists as `True` until the timeouts from the driver cease.
+- This allows us to use a new generic charging icon to at least transmit some useful information through the status icon.
+- These timeouts were only tested using my _Razer Naga V2 Pro Wireless Mouse_, as I do not own another Razer device.
+ <p align="center"><img src="icons/bat_charging.png" width="120"></p>
+ <div align="center"> Generic Charging Icon </div>
+
+ ### Wayland Init Issues
+ - It seems some Wayland systems have a hard time rendering the startup animation since it requires fast updates of the icon image
+ - The startup update sequence was updated to have a `0.1` second delay between icon image updates
+ - This is the fastest update interval for the icon refresh to display on Ubuntu 24.04
+ - In addition, the percentage jump for the startup sequence was updated from 4% to 10% so it completes in a reasonable amount of time
+
+> [!NOTE]
+> The timeout issue _only_ occurs when charging a wireless device using a USB power + data cable connected to the same computer running RazerBatteryTray.
+> The updates provided in this fork allow RazerBatteryTray to function exactly as expected when charged from another source. i.e., The normal charging icons are displayed.
+
 ## Latest update
 ### Added
 - `--list`, `--list-all` (all devices including those without battery) and `--parsable` (be less verbose) options.
